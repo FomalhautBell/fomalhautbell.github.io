@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>百合会萌战晋级预测</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* layout: 左右对称晋级树，左为上半区、右为下半区，向中间的决赛汇合；名单在树下方，底部常驻复制栏 */
+:root {
+  --paper: #fbf7fa;
+  --surface: #ffffff;
+  --ink: #2a1f2d;
+  --muted: #6f6272;
+  --line: #e6d9e4;
+  --accent: #a8325e;
+  --accent-ink: #ffffff;
+  --accent-soft: #f6e4ec;
+  --display: "Noto Serif SC", "Noto Serif TC", "Songti SC", "SimSun", serif;
+  --body: "Noto Sans SC", "Noto Sans TC", "PingFang SC", "PingFang TC", "Microsoft YaHei", "Microsoft JhengHei", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #181119; --surface: #231a25; --ink: #f1e8f2; --muted: #a898ab;
+    --line: #3a2d3d; --accent: #e27aa3; --accent-ink: #2a0f1b; --accent-soft: #3a2230;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #181119; --surface: #231a25; --ink: #f1e8f2; --muted: #a898ab;
+  --line: #3a2d3d; --accent: #e27aa3; --accent-ink: #2a0f1b; --accent-soft: #3a2230;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+button, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1480px; margin: 0 auto; padding: 24px 16px 96px; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+h1 {
+  font-family: var(--display);
+  font-size: clamp(26px, 4.4vw, 40px);
+  line-height: 1.2;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.lede { margin: 0 0 20px; color: var(--muted); max-width: 66ch; }
+
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--surface); flex: none; }
+.lang button { border: 0; background: transparent; border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: 14px; color: var(--muted); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+.intro { display: grid; gap: 16px; margin-bottom: 20px; }
+@media (min-width: 900px) { .intro { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; } }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+.panel h2 { font-size: 15px; margin: 0 0 10px; }
+.rules { margin: 0; padding-left: 1.2em; font-size: 14.5px; }
+.rules li + li { margin-top: 4px; }
+.rules strong { color: var(--accent); }
+
+/* progress boxes */
+.prog { display: grid; gap: 8px; }
+.prog-row { display: grid; grid-template-columns: 4.2em 1fr; align-items: center; gap: 10px; }
+.prog-row > span { font-size: 13px; color: var(--muted); }
+.boxes { display: flex; flex-wrap: wrap; gap: 4px; }
+.box {
+  width: 28px; height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0;
+}
+.box.sep { margin-left: 8px; }
+.box.ready { border-color: var(--accent); color: var(--accent); }
+.box.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.box:hover { border-color: var(--accent); }
+.prog-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.prog-foot span { font-size: 12.5px; color: var(--muted); }
+
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+
+/* bracket */
+.scroller {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 14px 18px;
+}
+.swipe { margin: 0 0 8px; font-size: 12.5px; color: var(--muted); }
+@media (min-width: 1360px) { .swipe { display: none; } }
+.bracket {
+  --gap: 18px;
+  --colw: 128px;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  column-gap: var(--gap);
+  min-width: calc(var(--colw) * 9 + var(--gap) * 8);
+}
+.rhead { padding: 0 2px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.rhead.R { text-align: right; }
+.rhead.C { text-align: center; border-bottom-color: var(--accent); }
+.rhead b { display: block; font-family: var(--display); font-size: 15px; }
+.rhead span { font-size: 11.5px; color: var(--muted); }
+.col { display: flex; flex-direction: column; min-width: 0; }
+.pair { flex: 1; display: flex; flex-direction: column; position: relative; }
+.half { flex: 1; display: flex; align-items: center; padding: 5px 0; position: relative; }
+
+/* 每对的括号线：左侧连向右，右侧连向左 */
+.pair::after {
+  content: "";
+  position: absolute;
+  top: 25%; bottom: 25%;
+  right: calc(var(--gap) / -2);
+  width: calc(var(--gap) / 2);
+  border: 2px solid var(--line);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  pointer-events: none;
+}
+.col.R .pair::after {
+  right: auto;
+  left: calc(var(--gap) / -2);
+  border-left: 2px solid var(--line);
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+.pair.solo::after {
+  top: 50%; bottom: auto; height: 0;
+  right: calc(var(--gap) * -1);
+  width: var(--gap);
+  border: 0;
+  border-top: 2px solid var(--line);
+  border-radius: 0;
+}
+.col.R .pair.solo::after { right: auto; left: calc(var(--gap) * -1); border: 0; border-top: 2px solid var(--line); border-radius: 0; }
+.col.C .pair::after { display: none; }
+
+.match {
+  width: 100%;
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.col.in .match::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: calc(var(--gap) / 2);
+  border-top: 2px solid var(--line);
+}
+.col.L.in .match::before { left: calc(var(--gap) / -2 - 1px); }
+.col.R.in .match::before { right: calc(var(--gap) / -2 - 1px); }
+.match.decided { border-color: var(--accent); }
+.match.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
+.col.C .match { border-width: 2px; }
+.mlabel { font-size: 11px; color: var(--muted); padding: 0 3px; display: flex; justify-content: space-between; gap: 4px; }
+.mlabel em { font-style: normal; }
+.match.decided .mlabel em { color: var(--accent); font-weight: 500; }
+
+.slot {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  padding: 4px 8px;
+  cursor: pointer;
+  min-height: 42px;
+  min-width: 0;
+  overflow: hidden;
+}
+.slot:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.slot .nm { display: block; font-weight: 700; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.slot .wk { display: block; font-size: 11px; color: var(--muted); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.slot.on:hover { background: var(--accent); }
+.slot.on .wk { color: inherit; opacity: .85; }
+.slot.lost { opacity: .5; }
+.slot.tbd { border-style: dashed; cursor: default; }
+.slot.tbd .nm { font-weight: 400; color: var(--muted); font-size: 12px; }
+
+.champ {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(50% + 84px);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+  background: var(--accent-soft);
+}
+.champ small { display: block; font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: .3em; }
+.champ b { display: block; font-family: var(--display); font-size: 18px; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+.champ span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+.champ.empty b { color: var(--muted); font-size: 15px; font-weight: 600; }
+
+/* output */
+.out { margin-top: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+@media (min-width: 900px) { .out { grid-template-columns: minmax(0, 1fr) 280px; align-items: start; } }
+.out-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.out-head h2 { font-size: 16px; margin: 0; font-family: var(--display); }
+.out-head span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.list {
+  display: block;
+  width: 100%;
+  height: 420px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  padding: 10px 12px;
+  line-height: 1.5;
+  font-size: 13.5px;
+}
+.out-side { display: grid; gap: 10px; }
+.out-side p { margin: 0; font-size: 13px; color: var(--muted); }
+
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  padding: 10px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.bar span { font-size: 14px; font-variant-numeric: tabular-nums; }
+.bar a { font-size: 14px; }
+.toast {
+  position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 6;
+  max-width: calc(100% - 32px);
+  padding: 9px 16px; border-radius: 999px;
+  background: var(--ink); color: var(--paper);
+  font-size: 14px; text-align: center;
+}
+.foot { margin-top: 24px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <header>
+      <h1>2026 百合会萌战 · 晋级路线预测</h1>
+      <p class="lede">从三十二强开始，每场点选你认为会赢的角色，胜者会自动进入下一轮。左边是上半区，右边是下半区，两边的胜者在中间的决赛相遇。选完后复制名单，到预测帖回复即可。</p>
+    </header>
+    <div class="lang" role="group" aria-label="简繁切换" data-noconv>
+      <button type="button" id="langS" aria-pressed="true">简体</button>
+      <button type="button" id="langT" aria-pressed="false">繁體</button>
+    </div>
+  </div>
+
+  <section class="intro">
+    <div class="panel">
+      <h2>本场说明</h2>
+      <ul class="rules">
+        <li>预测 2026 百合会最萌百合角色三十二强至决赛每一场的胜者。</li>
+        <li>预测截止 <strong>12 月 2 日 20:00</strong>，正式开赛后锁帖。</li>
+        <li>一人仅可参与一次预测，以该楼最后发布或编辑时间为准，仅开赛前的预测有效。</li>
+        <li>回复地址：<a href="https://bbs.yamibo.com/thread-579620-1-1.html" target="_blank" rel="noopener">第二场：剩余场次顺位预测</a></li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>选择进度</h2>
+      <div class="prog" id="prog"></div>
+      <div class="prog-foot">
+        <span>亮起表示已选，描边表示可以选了。点方块可以跳到对应场次。</span>
+        <button class="btn" id="jump" type="button">跳到下一场待选</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="scroller" id="scroller">
+    <p class="swipe">左右滑动可以看到整棵晋级树。</p>
+    <div class="bracket" id="bracket"></div>
+  </div>
+
+  <section class="out" id="out" aria-label="生成的预测名单">
+    <div>
+      <div class="out-head"><h2>你的预测名单</h2><span id="count">已选 0 / 31</span></div>
+      <textarea class="list" id="list" rows="31" readonly aria-label="预测名单" spellcheck="false"></textarea>
+    </div>
+    <div class="out-side">
+      <button class="btn primary" id="copy" type="button">复制名单</button>
+      <button class="btn" id="clear" type="button">清空选择</button>
+      <p>名单按预测帖的回复格式生成，没选的场次冒号后面留空。切换到繁體后，复制出来的名单也是繁体。</p>
+      <p>改了前一轮的胜者，后面用到她的选择会自动撤销。</p>
+    </div>
+  </section>
+
+  <p class="foot">本页只负责生成名单，不会提交到任何地方；选择只保存在你当前的浏览器里。</p>
+</div>
+
+<div class="bar">
+  <span id="count2">已选 0 / 31</span>
+  <a href="#out">查看名单</a>
+  <button class="btn primary" id="copy2" type="button">复制名单</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+const DATA = [{"group": 1, "chars": [{"name": "游佐茜", "work": "上伊那牡丹，醉姿如百合"}, {"name": "近江汐莉", "work": "对我垂涎欲滴的非人少女"}]}, {"group": 2, "chars": [{"name": "小柳香穗", "work": "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～"}, {"name": "仲町阿拉蕾", "work": "BanG Dream! YUME∞MITA"}]}, {"group": 3, "chars": [{"name": "深月绫", "work": "感谢对战。 ～大小姐才不玩格斗游戏～"}, {"name": "黎吉·星兰", "work": "与妳相恋到生命尽头"}]}, {"group": 4, "chars": [{"name": "优木雪菜", "work": "电影 LoveLive!虹咲学园学园偶像同好会 完结篇 第2章"}, {"name": "津田茜", "work": "和机器人啪啪啪能算在经验人数里吗？？"}]}, {"group": 5, "chars": [{"name": "千石由乃", "work": "BanG Dream! YUME∞MITA"}, {"name": "绫䌷芦花", "work": "超时空辉耀姬！"}]}, {"group": 6, "chars": [{"name": "郡上奏", "work": "上伊那牡丹，醉姿如百合"}, {"name": "濑名紫阳花", "work": "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～"}]}, {"group": 7, "chars": [{"name": "森亚露露卡/Cure Arcana", "work": "名侦探光之美少女！"}, {"name": "社美胡", "work": "对我垂涎欲滴的非人少女"}]}, {"group": 8, "chars": [{"name": "狼嵜光", "work": "金牌得主 第二季"}, {"name": "高町奈叶", "work": "魔法少女奈叶 EXCEEDS Gun Blaze Vengeance"}]}, {"group": 9, "chars": [{"name": "上伊那牡丹", "work": "上伊那牡丹，醉姿如百合"}, {"name": "辉夜", "work": "超时空辉耀姬！"}]}, {"group": 10, "chars": [{"name": "八百岁比名子", "work": "对我垂涎欲滴的非人少女"}, {"name": "帆羽来爱/Cure Éclair", "work": "名侦探光之美少女！"}]}, {"group": 11, "chars": [{"name": "小林", "work": "电影版 小林家的龙女仆：害怕寂寞的龙"}, {"name": "甘织玲奈子", "work": "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～"}]}, {"group": 12, "chars": [{"name": "王冢真唯", "work": "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～"}, {"name": "甘织遥奈", "work": "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～"}]}, {"group": 13, "chars": [{"name": "小林未来/Cure Mystique", "work": "名侦探光之美少女！"}, {"name": "薇欧拉", "work": "BanG Dream! YUME∞MITA"}]}, {"group": 14, "chars": [{"name": "高咲侑", "work": "电影 LoveLive!虹咲学园学园偶像同好会 完结篇 第2章"}, {"name": "酒寄彩叶", "work": "超时空辉耀姬！"}]}, {"group": 15, "chars": [{"name": "北杜八重花", "work": "上伊那牡丹，醉姿如百合"}, {"name": "张景岚", "work": "上伊那牡丹，醉姿如百合"}]}, {"group": 16, "chars": [{"name": "卡嘉莉·美美", "work": "与妳相恋到生命尽头"}, {"name": "樱坂雫", "work": "电影 LoveLive!虹咲学园学园偶像同好会 完结篇 第2章"}]}];
+const PH = {"游佐茜": "遊佐茜", "上伊那牡丹，醉姿如百合": "上伊那牡丹，醉姿如百合", "近江汐莉": "近江汐莉", "对我垂涎欲滴的非人少女": "對我垂涎欲滴的非人少女", "小柳香穗": "小柳香穗", "我们不可能成为恋人！绝对不行。（※好像也不是不行！？）～NextShine！～": "我們不可能成為戀人！絕對不行。（※好像也不是不行！？）～NextShine！～", "仲町阿拉蕾": "仲町阿拉蕾", "BanG Dream! YUME∞MITA": "BanG Dream! YUME∞MITA", "深月绫": "深月綾", "感谢对战。 ～大小姐才不玩格斗游戏～": "感謝對戰。 ～大小姐才不玩格鬥遊戲～", "黎吉·星兰": "黎吉·星蘭", "与妳相恋到生命尽头": "與妳相戀到生命盡頭", "优木雪菜": "優木雪菜", "电影 LoveLive!虹咲学园学园偶像同好会 完结篇 第2章": "電影 LoveLive!虹咲學園學園偶像同好會 完結篇 第2章", "津田茜": "津田茜", "和机器人啪啪啪能算在经验人数里吗？？": "和機器人啪啪啪能算在經驗人數裡嗎？？", "千石由乃": "千石由乃", "绫䌷芦花": "綾紬蘆花", "超时空辉耀姬！": "超時空輝耀姬！", "郡上奏": "郡上奏", "濑名紫阳花": "瀨名紫陽花", "森亚露露卡/Cure Arcana": "森亞露露卡/Cure Arcana", "名侦探光之美少女！": "名偵探光之美少女！", "社美胡": "社美胡", "狼嵜光": "狼嵜光", "金牌得主 第二季": "金牌得主 第二季", "高町奈叶": "高町奈葉", "魔法少女奈叶 EXCEEDS Gun Blaze Vengeance": "魔法少女奈葉 EXCEEDS Gun Blaze Vengeance", "上伊那牡丹": "上伊那牡丹", "辉夜": "輝夜", "八百岁比名子": "八百歲比名子", "帆羽来爱/Cure Éclair": "帆羽來愛/Cure Éclair", "小林": "小林", "电影版 小林家的龙女仆：害怕寂寞的龙": "電影版 小林家的龍女僕：害怕寂寞的龍", "甘织玲奈子": "甘織玲奈子", "王冢真唯": "王塚真唯", "甘织遥奈": "甘織遙奈", "小林未来/Cure Mystique": "小林未來/Cure Mystique", "薇欧拉": "薇歐拉", "高咲侑": "高咲侑", "酒寄彩叶": "酒寄彩葉", "北杜八重花": "北杜八重花", "张景岚": "張景嵐", "卡嘉莉·美美": "卡嘉莉·美美", "樱坂雫": "櫻坂雫", "回复": "回覆", "复制": "複製", "发布": "發佈"};
+const CM = {"䌷": "紬", "与": "與", "两": "兩", "为": "為", "争": "爭", "亚": "亞", "仅": "僅", "仆": "僕", "从": "從", "们": "們", "优": "優", "会": "會", "体": "體", "余": "餘", "侦": "偵", "侧": "側", "兰": "蘭", "军": "軍", "决": "決", "准": "準", "动": "動", "区": "區", "单": "單", "参": "參", "发": "發", "叶": "葉", "号": "號", "后": "後", "吗": "嗎", "园": "園", "场": "場", "块": "塊", "复": "複", "头": "頭", "夺": "奪", "学": "學", "对": "對", "尽": "盡", "岁": "歲", "岚": "嵐", "应": "應", "开": "開", "张": "張", "强": "強", "当": "當", "恋": "戀", "戏": "戲", "战": "戰", "拦": "攔", "择": "擇", "换": "換", "数": "數", "斗": "鬥", "时": "時", "显": "顯", "晋": "晉", "机": "機", "来": "來", "构": "構", "栏": "欄", "树": "樹", "楼": "樓", "樱": "櫻", "欧": "歐", "汇": "匯", "没": "沒", "测": "測", "浏": "瀏", "游": "遊", "濑": "瀨", "点": "點", "爱": "愛", "电": "電", "确": "確", "称": "稱", "简": "簡", "级": "級", "线": "線", "组": "組", "织": "織", "经": "經", "结": "結", "绝": "絕", "绫": "綾", "编": "編", "胜": "勝", "芦": "蘆", "览": "覽", "认": "認", "该": "該", "说": "說", "请": "請", "谢": "謝", "负": "負", "责": "責", "贴": "貼", "赛": "賽", "赢": "贏", "转": "轉", "轮": "輪", "辉": "輝", "辑": "輯", "边": "邊", "还": "還", "进": "進", "连": "連", "选": "選", "遥": "遙", "里": "裡", "销": "銷", "锁": "鎖", "间": "間", "阳": "陽", "页": "頁", "顺": "順", "预": "預", "驻": "駐", "验": "驗", "龙": "龍"};
+const STORE = "yamibo-2026-r3-bracket";
+const LANG_STORE = "yamibo-2026-lang";
+
+/* ---------- 简繁转换 ---------- */
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const PH_RE = new RegExp(Object.keys(PH).sort((a, b) => b.length - a.length).map(esc).join("|"), "g");
+function charConv(s) { let o = ""; for (const ch of s) o += CM[ch] || ch; return o; }
+function toT(s) {
+  let o = "", last = 0, m;
+  PH_RE.lastIndex = 0;
+  while ((m = PH_RE.exec(s))) { o += charConv(s.slice(last, m.index)) + PH[m[0]]; last = m.index + m[0].length; }
+  return o + charConv(s.slice(last));
+}
+let lang = "s";
+try { if (localStorage.getItem(LANG_STORE) === "t") lang = "t"; } catch (e) {}
+const L = s => lang === "t" ? toT(s) : s;
+
+const textStore = new WeakMap(), attrStore = new WeakMap();
+const ATTRS = ["title", "aria-label"];
+function applyLang() {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      const p = n.parentElement;
+      return !p || p.closest("script,style,textarea,[data-noconv]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  let n;
+  while ((n = walker.nextNode())) {
+    let e = textStore.get(n);
+    if (!e || n.nodeValue !== e.out) { e = { orig: n.nodeValue }; textStore.set(n, e); }
+    const out = L(e.orig);
+    if (n.nodeValue !== out) n.nodeValue = out;
+    e.out = out;
+  }
+  for (const el of document.querySelectorAll("[title],[aria-label]")) {
+    if (el.closest("[data-noconv]")) continue;
+    let rec = attrStore.get(el);
+    if (!rec) { rec = {}; attrStore.set(el, rec); }
+    for (const a of ATTRS) {
+      const v = el.getAttribute(a);
+      if (v == null) continue;
+      let e = rec[a];
+      if (!e || v !== e.out) e = rec[a] = { orig: v };
+      const out = L(e.orig);
+      if (v !== out) el.setAttribute(a, out);
+      e.out = out;
+    }
+  }
+  if (!applyLang.title) applyLang.title = document.title;
+  document.title = L(applyLang.title);
+  document.documentElement.lang = lang === "t" ? "zh-TW" : "zh-CN";
+  $("langS").setAttribute("aria-pressed", lang === "s" ? "true" : "false");
+  $("langT").setAttribute("aria-pressed", lang === "t" ? "true" : "false");
+}
+
+/* ---------- 赛程 ---------- */
+const CN = ["", "一","二","三","四","五","六","七","八","九","十","十一","十二","十三","十四","十五","十六"];
+const ROUNDS = [
+  { name: "三十二强", n: 16, label: k => "第 " + k + " 组", feed: k => "32强第" + k + "组胜者", out: k => "三十二强第" + CN[k] + "组胜者", box: k => k },
+  { name: "十六强", n: 8, label: k => "第 " + k + " 组", feed: k => "16强第" + k + "组胜者", out: k => "十六强第" + CN[k] + "组胜者", box: k => k },
+  { name: "八强", n: 4, label: k => "第 " + k + " 组", feed: k => "8强第" + k + "组胜者", out: k => "八强第" + CN[k] + "组胜者", box: k => k },
+  { name: "半区决赛", n: 2, label: k => k === 1 ? "上半区决赛" : "下半区决赛", feed: k => k === 1 ? "上半区胜者" : "下半区胜者", out: k => k === 1 ? "上半区胜者" : "下半区胜者", box: k => k === 1 ? "上" : "下" },
+  { name: "决赛", n: 1, label: () => "冠军争夺", feed: () => "冠军", out: () => "冠军", box: () => "冠" }
+];
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const COLS = [
+  { r: 0, side: "L", ks: range(1, 8),  head: "三十二强", sub: "第 1–8 组" },
+  { r: 1, side: "L", ks: range(1, 4),  head: "十六强",   sub: "第 1–4 组" },
+  { r: 2, side: "L", ks: [1, 2],       head: "八强",     sub: "第 1–2 组" },
+  { r: 3, side: "L", ks: [1],          head: "上半区",   sub: "半区决赛" },
+  { r: 4, side: "C", ks: [1],          head: "决赛",     sub: "冠军争夺" },
+  { r: 3, side: "R", ks: [2],          head: "下半区",   sub: "半区决赛" },
+  { r: 2, side: "R", ks: [3, 4],       head: "八强",     sub: "第 3–4 组" },
+  { r: 1, side: "R", ks: range(5, 8),  head: "十六强",   sub: "第 5–8 组" },
+  { r: 0, side: "R", ks: range(9, 16), head: "三十二强", sub: "第 9–16 组" }
+];
+const TOTAL = ROUNDS.reduce((s, r) => s + r.n, 0);
+const CHAR = {};
+for (const g of DATA) for (const c of g.chars) CHAR[c.name] = c;
+const id = (r, k) => r + "-" + k;
+
+let picks = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE) || "{}");
+  if (saved && typeof saved === "object") for (const [k, v] of Object.entries(saved)) if (CHAR[v]) picks[k] = v;
+} catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(picks)); } catch (e) {} }
+
+function entrants(r, k) {
+  if (r === 0) return DATA[k - 1].chars;
+  return [2 * k - 1, 2 * k].map(j => { const p = picks[id(r - 1, j)]; return p ? CHAR[p] : null; });
+}
+function validate() {
+  for (let r = 0; r < ROUNDS.length; r++)
+    for (let k = 1; k <= ROUNDS[r].n; k++) {
+      const p = picks[id(r, k)];
+      if (p && !entrants(r, k).some(c => c && c.name === p)) delete picks[id(r, k)];
+    }
+}
+
+function $(x) { return document.getElementById(x); }
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+/* ---------- 构建晋级树 ---------- */
+const refs = {};
+const bracket = $("bracket");
+for (const C of COLS) {
+  const h = el("div", "rhead " + C.side);
+  h.append(el("b", null, C.head), el("span", null, C.sub));
+  bracket.append(h);
+}
+for (const C of COLS) {
+  const R = ROUNDS[C.r];
+  const col = el("div", "col " + C.side + (C.r > 0 && C.side !== "C" ? " in" : ""));
+  const solo = C.ks.length === 1;
+  let pair;
+  C.ks.forEach((k, idx) => {
+    if (solo || idx % 2 === 0) { pair = el("div", "pair" + (solo ? " solo" : "")); col.append(pair); }
+    const half = el("div", "half");
+    const m = el("div", "match");
+    m.setAttribute("role", "group");
+    m.setAttribute("aria-label", R.name + " " + R.label(k));
+    const lab = el("div", "mlabel");
+    const st = el("em", null, "");
+    lab.append(el("span", null, R.label(k)), st);
+    m.append(lab);
+    const slots = [0, 1].map(i => {
+      const b = el("button", "slot");
+      b.type = "button";
+      const nm = el("span", "nm"), wk = el("span", "wk");
+      b.append(nm, wk);
+      b.addEventListener("click", () => {
+        const c = entrants(C.r, k)[i];
+        if (!c) return;
+        if (picks[id(C.r, k)] === c.name) delete picks[id(C.r, k)]; else picks[id(C.r, k)] = c.name;
+        validate(); save(); refresh();
+      });
+      m.append(b);
+      return { b, nm, wk };
+    });
+    half.append(m);
+    if (C.side === "C") {
+      const ch = el("div", "champ");
+      ch.append(el("small", null, "冠军"), el("b"), el("span"));
+      half.append(ch);
+      refs.champ = ch;
+    }
+    pair.append(half);
+    refs[id(C.r, k)] = { m, slots, st };
+  });
+  bracket.append(col);
+}
+
+/* ---------- 进度方块 ---------- */
+const prog = $("prog");
+const boxRefs = {};
+const PROG_ROWS = [
+  { name: "三十二强", items: range(1, 16).map(k => [0, k]) },
+  { name: "十六强", items: range(1, 8).map(k => [1, k]) },
+  { name: "八强", items: range(1, 4).map(k => [2, k]) },
+  { name: "冠亚军", items: [[3, 1], [3, 2], [4, 1]] }
+];
+for (const row of PROG_ROWS) {
+  const line = el("div", "prog-row");
+  line.append(el("span", null, row.name));
+  const boxes = el("div", "boxes");
+  row.items.forEach(([r, k], i) => {
+    const half = row.items.length / 2;
+    const b = el("button", "box" + (r < 3 && i === half ? " sep" : "") + (r === 4 ? " sep" : ""), String(ROUNDS[r].box(k)));
+    b.type = "button";
+    b.addEventListener("click", () => goTo(id(r, k)));
+    boxes.append(b);
+    boxRefs[id(r, k)] = b;
+  });
+  line.append(boxes);
+  prog.append(line);
+}
+
+function lines() {
+  const out = [];
+  ROUNDS.forEach((R, r) => { for (let k = 1; k <= R.n; k++) out.push(R.out(k) + "：" + (picks[id(r, k)] || "")); });
+  return out.join("\n");
+}
+
+function refresh() {
+  let total = 0;
+  ROUNDS.forEach((R, r) => {
+    for (let k = 1; k <= R.n; k++) {
+      const ref = refs[id(r, k)], p = picks[id(r, k)], ents = entrants(r, k);
+      const ready = ents.every(Boolean);
+      if (p) total++;
+      ref.m.classList.toggle("decided", !!p);
+      ref.st.textContent = p ? "已选" : (ready ? "待选" : "");
+      const bx = boxRefs[id(r, k)];
+      bx.classList.toggle("on", !!p);
+      bx.classList.toggle("ready", !p && ready);
+      bx.setAttribute("aria-label", R.name + " " + R.label(k) + (p ? "：" + p : ready ? "，待选" : "，未开放"));
+      bx.title = bx.getAttribute("aria-label");
+      ents.forEach((c, i) => {
+        const s = ref.slots[i];
+        if (c) {
+          s.nm.textContent = c.name;
+          s.wk.textContent = c.work;
+          s.b.title = c.name + " @ " + c.work;
+          s.b.disabled = false;
+          s.b.className = "slot" + (p === c.name ? " on" : p ? " lost" : "");
+          s.b.setAttribute("aria-pressed", p === c.name ? "true" : "false");
+        } else {
+          s.nm.textContent = ROUNDS[r - 1].feed(2 * k - 1 + i);
+          s.wk.textContent = "";
+          s.b.removeAttribute("title");
+          s.b.disabled = true;
+          s.b.className = "slot tbd";
+          s.b.removeAttribute("aria-pressed");
+        }
+      });
+    }
+  });
+  const champ = picks["4-1"];
+  refs.champ.classList.toggle("empty", !champ);
+  refs.champ.querySelector("b").textContent = champ || "待定";
+  refs.champ.querySelector("span").textContent = champ ? CHAR[champ].work : "选完决赛后显示";
+
+  $("count").textContent = "已选 " + total + " / " + TOTAL;
+  $("count2").textContent = total === TOTAL ? "已全部选完" : "已选 " + total + " / " + TOTAL;
+  $("jump").disabled = !nextOpen();
+  $("jump").textContent = total === TOTAL ? "全部选好了" : "跳到下一场待选";
+  $("list").value = L(lines());
+  applyLang();
+}
+
+function nextOpen() {
+  for (let r = 0; r < ROUNDS.length; r++)
+    for (let k = 1; k <= ROUNDS[r].n; k++)
+      if (!picks[id(r, k)] && entrants(r, k).every(Boolean)) return id(r, k);
+  return null;
+}
+let flashT;
+function goTo(key) {
+  const m = refs[key].m;
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  m.scrollIntoView({ block: "center", inline: "center", behavior: reduce ? "auto" : "smooth" });
+  m.classList.add("flash");
+  clearTimeout(flashT);
+  flashT = setTimeout(() => m.classList.remove("flash"), 1400);
+}
+$("jump").addEventListener("click", () => { const x = nextOpen(); if (x) goTo(x); });
+
+let toastT;
+function toast(msg) {
+  const t = $("toast"); t.textContent = L(msg); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
+}
+async function copyList() {
+  const list = $("list"), left = TOTAL - Object.keys(picks).length;
+  let ok = false;
+  try { await navigator.clipboard.writeText(list.value); ok = true; }
+  catch (e) { try { list.focus(); list.select(); ok = document.execCommand("copy"); } catch (e2) {} }
+  if (ok) toast(left ? "已复制，还有 " + left + " 场未选，对应位置留空" : "已复制，去预测帖里粘贴回复");
+  else { list.focus(); list.select(); toast("浏览器拦截了复制，名单已全选，请按 Ctrl/⌘+C"); }
+}
+$("copy").addEventListener("click", copyList);
+$("copy2").addEventListener("click", copyList);
+
+let armed = false, clearT;
+$("clear").addEventListener("click", () => {
+  if (!armed) {
+    armed = true; $("clear").textContent = "再点一次确认清空";
+    applyLang();
+    clearT = setTimeout(() => { armed = false; $("clear").textContent = "清空选择"; applyLang(); }, 3000);
+    return;
+  }
+  clearTimeout(clearT); armed = false; $("clear").textContent = "清空选择";
+  picks = {}; save(); refresh();
+});
+
+function setLang(v) {
+  lang = v;
+  try { localStorage.setItem(LANG_STORE, v); } catch (e) {}
+  refresh();
+}
+$("langS").addEventListener("click", () => setLang("s"));
+$("langT").addEventListener("click", () => setLang("t"));
+
+validate();
+refresh();
+</script>
+</body>
+</html>
